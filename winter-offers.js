@@ -10,7 +10,7 @@ const WINTER_OFFERS_DATA = {
   slides: [
     {
       eyebrow: "اختم عامك بإنجاز.. وابدأ 2027 بتفوّق!",
-      title: "NEW YEAR OFFERS",
+      title: "YEAR-END SALE",
       subtitle: "خصومات تصل إلى 50% على جميع دورات أكاديمية عايد",
       note: "فرصتك الأخيرة للتسجيل بأسعار 2026 قبل انتهاء العروض!"
     },
