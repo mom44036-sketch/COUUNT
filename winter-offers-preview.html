@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>عروض السنة الجديدة</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.rtl.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/readex-pro@6.0.0/index.css">
+  <style>
+/* ==========================================================
+   Winter Offers – سكشن عروض الشتاء
+   كل الكلاسات بتبدأ بـ wo- عشان ما تتعارضش مع باقي الموقع
+   ========================================================== */
+
+.wo {
+  /* ألوان الهوية: غيّرها من هنا بس */
+  --wo-blue: #003a6c;
+  --wo-blue-deep: #002b52;
+  --wo-blue-lift: #0b5490;
+  --wo-orange: #ffa51c;
+  --wo-white: #ffffff;
+  --wo-ice: #cfe1f1;
+  --wo-page: #ffffff;              /* لون الصفحة تحت السكشن: التلج المتراكم بياخده */
+
+  --wo-font: "Readex Pro Variable", "Readex Pro", "Segoe UI", Tahoma, sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 2.5rem 0 4.5rem;
+  color: var(--wo-white);
+  font-family: var(--wo-font);
+  background: linear-gradient(180deg, var(--wo-blue-deep) 0%, var(--wo-blue) 45%, var(--wo-blue-lift) 100%);
+}
+
+/* ---------- الخلفية: سحاب + تلج ---------- */
+.wo-clouds,
+.wo-snow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.wo-clouds { z-index: -3; overflow: hidden; }
+.wo-snow   { z-index: -2; width: 100%; height: 100%; }
+
+.wo-cloud {
+  --tile: 1600px;
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--tile) * -1);
+  right: 0;
+  background-repeat: repeat;
+  background-size: var(--tile) 640px;
+  animation: wo-drift var(--time, 100s) linear infinite;
+  will-change: transform;
+}
+.wo-cloud--far  { --time: 120s; opacity: .30; }
+.wo-cloud--near { --tile: 2300px; --time: 95s; opacity: .30; background-size: var(--tile) 900px; background-position: 0 -260px; }
+
+@keyframes wo-drift { to { transform: translate3d(var(--tile), 0, 0); } }
+
+.wo-bank {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -1px;
+  z-index: -1;
+  width: 100%;
+  height: 46px;
+  display: block;
+  pointer-events: none;
+}
+.wo-bank__back  { fill: var(--wo-ice); opacity: .55; }
+.wo-bank__front { fill: var(--wo-page); }
+
+/* ---------- الهدية ---------- */
+.wo-main {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.25rem, 2.4vw, 2.25rem);
+}
+.wo-gift {
+  position: relative;
+  flex: none;
+  width: clamp(104px, 10vw, 136px);
+  aspect-ratio: 1;
+  transform-origin: 50% 0;
+  animation: wo-sway 7s ease-in-out infinite;
+}
+@keyframes wo-sway {
+  0%, 100% { transform: rotate(-9deg); }
+  50%      { transform: rotate(-5deg); }
+}
+.wo-gift__tile {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 24px;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .28);
+}
+.wo-gift__tile svg { width: 66%; height: 66%; color: var(--wo-orange); }
+.wo-gift__snow {
+  position: absolute;
+  top: -11px;
+  left: 7%;
+  width: 86%;
+  height: auto;
+  fill: var(--wo-white);
+}
+
+/* ---------- النصوص ---------- */
+.wo-text { flex: 1 1 auto; min-width: 0; text-align: right; }
+
+.wo-eyebrow,
+.wo-note { margin: 0; min-height: 1.5em; transition: opacity .35s ease; }
+.wo-eyebrow {
+  color: var(--wo-orange);
+  font-size: clamp(.875rem, .8rem + .25vw, 1rem);
+  font-weight: 500;
+}
+.wo-note {
+  margin-top: .35rem;
+  color: var(--wo-ice);
+  font-size: clamp(.875rem, .82rem + .2vw, .9375rem);
+  font-weight: 300;
+}
+.wo-text.is-swapping .wo-eyebrow,
+.wo-text.is-swapping .wo-note { opacity: 0; }
+
+/* كل الجمل بتتحجز مخفية فوق بعض، فارتفاع السكشن ثابت أثناء الكتابة */
+.wo-stack { display: grid; margin: 0; }
+.wo-stack > * { grid-area: 1 / 1; min-width: 0; }
+.wo-sizer { visibility: hidden; }
+
+.wo-title {
+  font-size: clamp(1.875rem, 1.2rem + 2.5vw, 3.25rem);
+  font-weight: 600;
+  line-height: 1.3;
+  padding-bottom: .22em;
+}
+.wo-subtitle {
+  margin-top: .55rem;
+  font-size: clamp(1.0625rem, .92rem + .55vw, 1.4375rem);
+  font-weight: 500;
+  line-height: 1.6;
+}
+.wo-live { position: relative; justify-self: start; width: fit-content; max-width: 100%; }
+.wo-rest { opacity: 0; }
+
+.wo-caret { position: relative; }
+.wo-caret::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 1px;
+  bottom: -.08em;
+  width: 3px;
+  height: 1.05em;
+  border-radius: 2px;
+  background: var(--wo-orange);
+  opacity: 0;
+}
+.wo-live.is-active .wo-caret::after { opacity: 1; }
+.wo-live.is-idle .wo-caret::after   { animation: wo-blink 1.05s steps(1) infinite; }
+@keyframes wo-blink { 0%, 50% { opacity: 1; } 51%, 100% { opacity: 0; } }
+
+.wo-stroke {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -.2em;
+  width: 100%;
+  height: 8px;
+  fill: var(--wo-orange);
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+}
+.wo-text.is-underlined .wo-stroke { transform: scaleX(1); }
+
+/* ---------- الزر والتايمر ---------- */
+.wo-side {
+  position: relative;
+  width: 100%;
+  display: grid;
+  gap: 1rem;
+}
+.wo-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 58px;
+  padding: 7px 20px 7px 7px;
+  border-radius: 10px;
+  background: var(--wo-white);
+  color: var(--wo-blue);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.wo-cta__icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 7px;
+  background: var(--wo-orange);
+  color: var(--wo-blue-deep);
+}
+.wo-cta__icon svg { width: 18px; height: 18px; transition: transform .2s ease; }
+.wo-cta:hover { color: var(--wo-blue); transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 22, 44, .35); }
+.wo-cta:hover svg { transform: translate(-2px, -2px); }
+.wo-cta:focus-visible { outline: 3px solid var(--wo-orange); outline-offset: 3px; }
+
+.wo-timer__label {
+  margin: 0 0 .85rem;
+  text-align: center;
+  font-size: .875rem;
+  color: var(--wo-ice);
+}
+/* نفس ترتيب التصميم المرجعي: اليوم على الشمال والثواني على اليمين */
+.wo-timer__grid {
+  direction: ltr;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.wo-unit {
+  position: relative;
+  padding: .55rem .2rem .5rem;
+  border-radius: 8px;
+  text-align: center;
+  background: rgba(255, 255, 255, .1);
+  border: 1px solid rgba(255, 255, 255, .26);
+}
+.wo-unit:first-child { border-color: var(--wo-orange); }
+.wo-unit__snow {
+  position: absolute;
+  top: -6px;
+  left: 8%;
+  width: 62%;
+  height: 10px;
+  fill: var(--wo-white);
+}
+.wo-unit:nth-child(even) .wo-unit__snow { left: auto; right: 7%; width: 50%; transform: scaleX(-1); }
+.wo-unit__num {
+  display: block;
+  overflow: hidden;
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+}
+.wo-unit__num span { display: inline-block; }
+.wo-unit__num span.is-new { animation: wo-tick .35s cubic-bezier(.2, .8, .2, 1); }
+@keyframes wo-tick { from { transform: translateY(-70%); opacity: 0; } }
+.wo-unit__name { display: block; font-size: .75rem; color: var(--wo-ice); }
+.wo-timer__ended { margin: 0; text-align: center; font-weight: 500; color: var(--wo-orange); }
+
+/* ---------- التجاوب ---------- */
+@media (min-width: 992px) {
+  .wo-side { width: 236px; margin-inline-start: 1.5rem; }
+  .wo-side::before {            /* الفاصل المنقط */
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    inset-inline-start: -1.75rem;
+    border-inline-start: 1px dashed rgba(255, 255, 255, .32);
+  }
+}
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .wo-side { grid-template-columns: 1fr 1fr; align-items: end; gap: 1.5rem; }
+  .wo-side.is-single { grid-template-columns: 1fr; }
+}
+@media (max-width: 575.98px) {
+  .wo { padding: 2rem 0 4rem; }
+  .wo-main { flex-direction: column; gap: 1.1rem; }
+  .wo-gift { width: 92px; }
+  .wo-gift__tile { border-radius: 18px; }
+  .wo-text { width: 100%; text-align: center; }
+  .wo-live { justify-self: center; }
+  .wo-stroke { transform-origin: 50% 50%; }
+}
+
+/* ---------- احترام إعداد "تقليل الحركة" ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .wo *, .wo *::before, .wo *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ بداية السكشن: انسخ من هنا ============ -->
+<section class="wo" id="winter-offers" aria-labelledby="wo-heading">
+  <div class="wo-clouds" data-wo="clouds" aria-hidden="true">
+    <div class="wo-cloud wo-cloud--far"></div>
+    <div class="wo-cloud wo-cloud--near"></div>
+  </div>
+  <canvas class="wo-snow" data-wo="snow" aria-hidden="true"></canvas>
+  <svg class="wo-bank" viewBox="0 0 1440 46" preserveAspectRatio="none" aria-hidden="true">
+    <path class="wo-bank__back" d="M0 26C160 4 300 6 470 22s330 14 500-4 320-14 470 8v20H0Z"/>
+    <path class="wo-bank__front" d="M0 36C120 22 250 20 400 32s300 10 450-2 260-14 380-4 150 14 210 8v12H0Z"/>
+  </svg>
+
+  <div class="container-xl">
+    <div class="row align-items-center gy-4">
+
+      <div class="col-12 col-lg">
+        <div class="wo-main">
+          <div class="wo-gift" aria-hidden="true">
+            <div class="wo-gift__tile">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2.5" y="7.5" width="19" height="4.5" rx="1"/>
+                <path d="M4.5 12v8a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-8M12 7.5v14"/>
+                <path d="M12 7.5C10.8 4 9.2 2.5 7.6 2.5a2.5 2.5 0 0 0 0 5H12Zm0 0c1.2-3.5 2.8-5 4.4-5a2.5 2.5 0 0 1 0 5H12Z"/>
+              </svg>
+            </div>
+            <svg class="wo-gift__snow" viewBox="0 0 120 30">
+              <path d="M4 16C2 9 10 6 18 8 24 1 38 0 46 5c8-5 22-5 29 1 8-4 20-3 25 3 9-2 17 1 16 7-1 4-6 4-9 3-2 0-2 6-6 6s-4-6-8-6-3 10-8 10-4-9-9-9-5 4-9 4-4-5-9-5-4 8-9 8-4-9-9-9-5 4-9 4-4-5-9-4-15 2-18-2Z"/>
+            </svg>
+          </div>
+
+          <div class="wo-text" data-wo="text">
+            <p class="wo-eyebrow" data-wo="eyebrow"></p>
+            <h2 class="visually-hidden" id="wo-heading" data-wo="srText"></h2>
+            <div class="wo-stack wo-title" data-wo="title" aria-hidden="true">
+              <div class="wo-live"><span class="wo-typed"></span><span class="wo-caret"></span><span class="wo-rest"></span>
+                <svg class="wo-stroke" viewBox="0 0 400 8" preserveAspectRatio="none"><path d="M0 6.5C120 2 270 .8 400 1.2 275 3 130 4.6 0 6.5Z"/></svg>
+              </div>
+            </div>
+            <div class="wo-stack wo-subtitle" data-wo="subtitle" aria-hidden="true">
+              <div class="wo-live"><span class="wo-typed"></span><span class="wo-caret"></span><span class="wo-rest"></span></div>
+            </div>
+            <p class="wo-note" data-wo="note"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-auto">
+        <div class="wo-side" data-wo="side">
+          <a class="wo-cta" data-wo="cta" href="#">
+            <span data-wo="ctaText"></span>
+            <span class="wo-cta__icon" aria-hidden="true">
+              <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 15 3.5 3.5M3.5 12V3.5H12"/></svg>
+            </span>
+          </a>
+          <div class="wo-timer" data-wo="timer" role="timer">
+            <p class="wo-timer__label" data-wo="timerLabel"></p>
+            <div class="wo-timer__grid" data-wo="timerGrid">
+              <div class="wo-unit" data-unit="days"><svg class="wo-unit__snow" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C1 3 5 2 8 3c3-3 9-3 12-1 4-2 9-1 11 1 4-1 8 1 8 3s-4 1-6 1-2 3-4 3-2-3-5-3-3 2-6 2-3-2-6-2-10 1-11-1Z"/></svg><span class="wo-unit__num"><span></span></span><span class="wo-unit__name"></span></div>
+              <div class="wo-unit" data-unit="hours"><svg class="wo-unit__snow" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C1 3 5 2 8 3c3-3 9-3 12-1 4-2 9-1 11 1 4-1 8 1 8 3s-4 1-6 1-2 3-4 3-2-3-5-3-3 2-6 2-3-2-6-2-10 1-11-1Z"/></svg><span class="wo-unit__num"><span></span></span><span class="wo-unit__name"></span></div>
+              <div class="wo-unit" data-unit="minutes"><svg class="wo-unit__snow" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C1 3 5 2 8 3c3-3 9-3 12-1 4-2 9-1 11 1 4-1 8 1 8 3s-4 1-6 1-2 3-4 3-2-3-5-3-3 2-6 2-3-2-6-2-10 1-11-1Z"/></svg><span class="wo-unit__num"><span></span></span><span class="wo-unit__name"></span></div>
+              <div class="wo-unit" data-unit="seconds"><svg class="wo-unit__snow" viewBox="0 0 40 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1 6C1 3 5 2 8 3c3-3 9-3 12-1 4-2 9-1 11 1 4-1 8 1 8 3s-4 1-6 1-2 3-4 3-2-3-5-3-3 2-6 2-3-2-6-2-10 1-11-1Z"/></svg><span class="wo-unit__num"><span></span></span><span class="wo-unit__name"></span></div>
+            </div>
+            <p class="wo-timer__ended" data-wo="timerEnded" hidden></p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+<!-- ============ نهاية السكشن ============ -->
+
+<script>
+/* ==========================================================
+   Winter Offers – سكشن عروض الشتاء
+   1) عدّل البيانات في WINTER_OFFERS_DATA
+   2) أو غيّرها في أي وقت (من API مثلاً):
+        winterOffers.update({ cta: { text: "احجز دلوقتي" } });
+   ========================================================== */
+
+const WINTER_OFFERS_DATA = {
+  // كل عنصر = مجموعة نصوص، وبيتم التبديل بينهم بالكتابة
+  slides: [
+    {
+      eyebrow: "موهبة طفلك تستاهل... ودي فرصتك",
+      title: "NEW YEAR OFFERS",
+      subtitle: "اشترك دلوقتي... ووفّر أكتر على باقات البرمجة والذكاء الاصطناعي",
+      note: "خصم فوري على كل الباقات — لفترة محدودة"
+    },
+    {
+      eyebrow: "سنة جديدة... ومهارة جديدة",
+      title: "عروض السنة الجديدة",
+      subtitle: "خلّي طفلك يبدأ السنة بأول مشروع برمجة من إيده",
+      note: "خصم فوري على كل الباقات — لفترة محدودة"
+    },
+    {
+      eyebrow: "الجو برد... والأفكار دافية",
+      title: "شتا كله إبداع",
+      subtitle: "حوّل وقت الشاشة لوقت تعلّم برمجة وذكاء اصطناعي",
+      note: "خصم فوري على كل الباقات — لفترة محدودة"
+    }
+  ],
+
+  cta: { text: "اختار باقتك ووفّر", url: "#packages" },
+
+  timer: {
+    label: "العروض تنتهي خلال",
+    endsAt: "2026-12-31T23:59:59+02:00",      // تاريخ نهاية العرض بتوقيت القاهرة
+    units: { days: "يوم", hours: "ساعة", minutes: "دقيقة", seconds: "ثانية" },
+    endedText: "العرض انتهى",
+    hideSectionOnEnd: false                   // true = السكشن كله يختفي بعد النهاية
+  },
+
+  // السرعات بالمللي ثانية
+  typing: { type: 58, erase: 20, hold: 3800, gap: 350 },
+
+  // density: كثافة التلج، speed: سرعة النزول، wind: الميل (سالب = شمال)
+  snow: { enabled: true, density: 1, speed: 1, wind: 8 },
+
+  clouds: { enabled: true }
+};
+
+class WinterOffers {
+  constructor(root, data) {
+    this.root = typeof root === "string" ? document.querySelector(root) : root;
+    if (!this.root) throw new Error("WinterOffers: العنصر غير موجود");
+    this.data = data;
+    this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.visible = true;
+    this.run = 0;                              // رقم دورة الكتابة الحالية، بيلغي القديمة
+
+    this.el = {};
+    this.root.querySelectorAll("[data-wo]").forEach(n => (this.el[n.dataset.wo] = n));
+
+    this.renderClouds();
+    this.setupSnow();
+    this.render();
+
+    new IntersectionObserver(([e]) => {        // وقف الحركة لما السكشن يخرج من الشاشة
+      this.visible = e.isIntersecting;
+      this.root.querySelectorAll(".wo-cloud, .wo-gift").forEach(n => {
+        n.style.animationPlayState = this.visible ? "running" : "paused";
+      });
+      if (this.visible) this.startSnow();
+    }).observe(this.root);
+  }
+
+  /** حدّث أي جزء من البيانات، والباقي بيفضل زي ما هو */
+  update(patch) {
+    const merged = { ...this.data };
+    for (const key in patch) {
+      const v = patch[key];
+      const isObj = v && typeof v === "object" && !Array.isArray(v);
+      merged[key] = isObj ? { ...this.data[key], ...v } : v;
+    }
+    if (merged.timer.units !== this.data.timer.units) {
+      merged.timer.units = { ...this.data.timer.units, ...merged.timer.units };
+    }
+    this.data = merged;
+    this.renderClouds();
+    this.seedSnow();
+    this.startSnow();
+    // نعيد الكتابة من الأول بس لو النصوص أو السرعات اتغيرت
+    this.render("slides" in patch || "typing" in patch);
+  }
+
+  render(restartText = true) {
+    const { cta } = this.data;
+    this.el.ctaText.textContent = cta.text;
+    this.el.cta.setAttribute("href", cta.url);
+    this.renderTimer();
+    if (restartText) this.playSlides();
+  }
+
+  /* ---------------- الكتابة المتحركة ---------------- */
+
+  // تقسيم صح للحروف: التشكيل والإيموجي بيفضلوا مع حرفهم
+  static split(text) {
+    return window.Intl && Intl.Segmenter
+      ? Array.from(new Intl.Segmenter("ar", { granularity: "grapheme" }).segment(text), s => s.segment)
+      : Array.from(text);
+  }
+
+  // آخر الكلام بيتحجز مخفي، فالكلمة ما بتنطش لسطر جديد وهي بتتكتب
+  paint(line, chars, n) {
+    line.typed.textContent = chars.slice(0, n).join("");
+    line.rest.textContent = chars.slice(n).join("");
+  }
+
+  buildLine(host, texts) {
+    host.querySelectorAll(".wo-sizer").forEach(n => n.remove());
+    texts.forEach(t => {
+      const s = document.createElement("span");
+      s.className = "wo-sizer";
+      s.setAttribute("aria-hidden", "true");
+      s.dir = "auto";
+      s.textContent = t;
+      host.append(s);
+    });
+    const live = host.querySelector(".wo-live");
+    return { live, typed: live.querySelector(".wo-typed"), rest: live.querySelector(".wo-rest") };
+  }
+
+  async playSlides() {
+    const run = ++this.run;
+    const { slides, typing } = this.data;
+    const { text, title, subtitle, eyebrow, note, srText } = this.el;
+    if (!slides.length) return;
+
+    const lines = [
+      this.buildLine(title, slides.map(s => s.title)),
+      this.buildLine(subtitle, slides.map(s => s.subtitle))
+    ];
+    // قارئ الشاشة بياخد النص كامل مرة واحدة بدل حرف حرف
+    srText.textContent = slides.map(s => `${s.title}: ${s.subtitle}`).join("، ");
+
+    const alive = () => run === this.run;
+    const wait = async ms => {
+      await new Promise(r => setTimeout(r, ms));
+      while (alive() && (!this.visible || document.hidden)) {
+        await new Promise(r => setTimeout(r, 250));
+      }
+      return alive();
+    };
+    const cursor = (line, state) => lines.forEach(l => {
+      l.live.classList.toggle("is-active", l === line && state === "active");
+      l.live.classList.toggle("is-idle", l === line && state === "idle");
+    });
+
+    this.measureQuiet();
+    text.classList.remove("is-underlined");
+
+    for (let i = 0; ; i = (i + 1) % slides.length) {
+      const s = slides[i];
+      const chars = [WinterOffers.split(s.title), WinterOffers.split(s.subtitle)];
+      lines[0].live.dir = lines[1].live.dir = "auto";
+      eyebrow.textContent = s.eyebrow || "";
+      note.textContent = s.note || "";
+      text.classList.remove("is-swapping");
+
+      if (this.reduced) {
+        lines.forEach((l, k) => this.paint(l, chars[k], chars[k].length));
+        text.classList.add("is-underlined");
+        return;                                // بدون حركة: أول مجموعة ثابتة
+      }
+
+      lines.forEach((l, k) => this.paint(l, chars[k], 0));
+
+      for (let k = 0; k < 2; k++) {
+        cursor(lines[k], "active");
+        for (let n = 1; n <= chars[k].length; n++) {
+          this.paint(lines[k], chars[k], n);
+          const c = chars[k][n - 1];
+          const pause = /[.،,!؟…]/.test(c) ? 2.6 : c === " " ? 1.5 : 1;
+          if (!(await wait(typing.type * pause * (0.7 + Math.random() * 0.6)))) return;
+        }
+        if (k === 0) {
+          text.classList.add("is-underlined");
+          if (!(await wait(typing.gap))) return;
+        }
+      }
+      cursor(lines[1], "idle");
+      if (slides.length === 1) return;
+      if (!(await wait(typing.hold))) return;
+
+      text.classList.add("is-swapping");
+      for (let k = 1; k >= 0; k--) {
+        cursor(lines[k], "active");
+        if (k === 0) text.classList.remove("is-underlined");
+        for (let n = chars[k].length - 1; n >= 0; n--) {
+          this.paint(lines[k], chars[k], n);
+          if (!(await wait(typing.erase))) return;
+        }
+      }
+      if (!(await wait(typing.gap))) return;
+    }
+  }
+
+  /* ---------------- التايمر ---------------- */
+
+  renderTimer() {
+    clearTimeout(this.tickId);
+    const t = this.data.timer;
+    const end = new Date(t.endsAt).getTime();
+    const { timer, timerLabel, timerGrid, timerEnded, side } = this.el;
+
+    this.root.hidden = false;
+    timer.hidden = Number.isNaN(end);          // تاريخ فاضي أو غلط = التايمر يختفي
+    side.classList.toggle("is-single", timer.hidden);
+    if (timer.hidden) return;
+
+    timerLabel.textContent = t.label;
+    timerEnded.textContent = t.endedText;
+    for (const k of ["days", "hours", "minutes", "seconds"]) {
+      timerGrid.querySelector(`[data-unit="${k}"] .wo-unit__name`).textContent = t.units[k];
+    }
+
+    const tick = () => {
+      const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      const ended = left === 0;
+      timerLabel.hidden = timerGrid.hidden = ended;
+      timerGrid.style.display = ended ? "none" : "";
+      timerEnded.hidden = !ended;
+      if (ended) {
+        if (t.hideSectionOnEnd) this.root.hidden = true;
+        this.root.dispatchEvent(new CustomEvent("winteroffers:ended", { bubbles: true }));
+        return;
+      }
+      this.setUnit("days", Math.floor(left / 86400));
+      this.setUnit("hours", Math.floor(left / 3600) % 24);
+      this.setUnit("minutes", Math.floor(left / 60) % 60);
+      this.setUnit("seconds", left % 60);
+      // نتزامن مع بداية الثانية الجاية بدل setInterval اللي بيتأخر مع الوقت
+      this.tickId = setTimeout(tick, ((end - Date.now()) % 1000) + 5);
+    };
+    tick();
+  }
+
+  setUnit(name, value) {
+    const span = this.el.timerGrid.querySelector(`[data-unit="${name}"] .wo-unit__num span`);
+    const text = String(value).padStart(2, "0");
+    if (span.textContent === text) return;
+    const fresh = document.createElement("span");
+    fresh.textContent = text;
+    if (span.textContent) fresh.className = "is-new";
+    span.replaceWith(fresh);
+  }
+
+  /* ---------------- السحاب ---------------- */
+
+  // نسيج سحاب بيتولّد مرة واحدة وبيتكرر بدون فواصل، والحركة CSS خفيفة على الجهاز
+  static cloudTexture(seed, low, high) {
+    const W = 640, H = 256;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const img = ctx.createImageData(W, H);
+    const rnd = (x, y, o) => {
+      let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263) ^ Math.imul(o + seed, 2147483647 / 7 | 0);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    };
+    const ease = t => t * t * (3 - 2 * t);
+    const noise = (u, v, cx, cy, o) => {
+      const x = u * cx, y = v * cy, xi = Math.floor(x), yi = Math.floor(y);
+      const fx = ease(x - xi), fy = ease(y - yi);
+      const at = (a, b) => rnd((a % cx + cx) % cx, (b % cy + cy) % cy, o);
+      const top = at(xi, yi) + (at(xi + 1, yi) - at(xi, yi)) * fx;
+      const bot = at(xi, yi + 1) + (at(xi + 1, yi + 1) - at(xi, yi + 1)) * fx;
+      return top + (bot - top) * fy;
+    };
+    for (let y = 0, p = 0; y < H; y++) {
+      for (let x = 0; x < W; x++, p += 4) {
+        const u = x / W, v = y / H;
+        const warp = (noise(u, v, 8, 4, 90) - 0.5) * 0.06;
+        let n = 0, amp = 0.5, cx = 5, cy = 4;
+        for (let o = 0; o < 6; o++, amp *= 0.5, cx *= 2, cy *= 2) {
+          n += noise(u + warp, v + warp, cx, cy, o) * amp;
+        }
+        const a = ease(Math.min(1, Math.max(0, (n - low) / (high - low))));
+        img.data[p] = img.data[p + 1] = img.data[p + 2] = 255;
+        img.data[p + 3] = a * 255;
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+    return `url(${cv.toDataURL()})`;
+  }
+
+  renderClouds() {
+    const { clouds } = this.el;
+    clouds.hidden = !this.data.clouds.enabled;
+    if (clouds.hidden || clouds.dataset.ready) return;
+    clouds.dataset.ready = "1";
+    clouds.children[0].style.backgroundImage = WinterOffers.cloudTexture(11, 0.42, 0.78);
+    clouds.children[1].style.backgroundImage = WinterOffers.cloudTexture(47, 0.46, 0.76);
+  }
+
+  /* ---------------- التلج ---------------- */
+
+  setupSnow() {
+    this.ctx = this.el.snow.getContext("2d");
+    this.soft = WinterOffers.softFlake();
+    this.crystal = WinterOffers.crystalFlake();
+    this.frame = this.frame.bind(this);
+    new ResizeObserver(() => this.seedSnow()).observe(this.root);
+    this.seedSnow();
+    this.startSnow();
+    if (document.fonts) document.fonts.ready.then(() => this.measureQuiet());
+  }
+
+  static softFlake() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 32;
+    const x = c.getContext("2d");
+    const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, "#fff");
+    g.addColorStop(0.45, "rgba(255,255,255,.9)");
+    g.addColorStop(1, "rgba(255,255,255,0)");
+    x.fillStyle = g;
+    x.fillRect(0, 0, 32, 32);
+    return c;
+  }
+
+  static crystalFlake() {
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const x = c.getContext("2d");
+    x.translate(32, 32);
+    x.strokeStyle = "#fff";
+    x.lineWidth = 3.2;
+    x.lineCap = "round";
+    for (let i = 0; i < 6; i++) {
+      x.rotate(Math.PI / 3);
+      x.beginPath();
+      x.moveTo(0, 0); x.lineTo(0, -28);
+      x.moveTo(0, -17); x.lineTo(-8, -25);
+      x.moveTo(0, -17); x.lineTo(8, -25);
+      x.stroke();
+    }
+    return c;
+  }
+
+  seedSnow() {
+    const { snow } = this.data;
+    const w = this.root.clientWidth, h = this.root.clientHeight;
+    if (!w || !h) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.el.snow.width = w * dpr;
+    this.el.snow.height = h * dpr;
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = snow.enabled ? Math.min(260, Math.round((w * h) / 3600 * snow.density)) : 0;
+    const old = this.size || { w, h };
+    this.size = { w, h };
+    this.flakes = (this.flakes || []).slice(0, count);
+    this.flakes.forEach(f => { f.x *= w / old.w; f.y *= h / old.h; });
+    while (this.flakes.length < count) {
+      const z = Math.pow(Math.random(), 1.8);              // 0 بعيد، 1 قريب
+      const crystal = Math.random() < 0.09;
+      this.flakes.push({
+        crystal,
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: crystal ? 5 + z * 6 : 1.3 + z * 3.4,
+        vy: 14 + z * 34,
+        alpha: crystal ? 0.55 + z * 0.3 : 0.45 + z * 0.45,
+        sway: 6 + Math.random() * 14,
+        phase: Math.random() * 6.28,
+        freq: 0.3 + Math.random() * 0.6,
+        spin: (Math.random() - 0.5) * 0.8
+      });
+    }
+    this.measureQuiet();
+    this.drawSnow(this.time || 0);
+  }
+
+  startSnow() {
+    if (this.reduced || this.raf || !this.data.snow.enabled) return;
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  frame(now) {
+    this.raf = 0;
+    if (!this.visible || !this.data.snow.enabled) return;
+    const dt = Math.min(0.05, (now - this.last) / 1000);
+    this.last = now;
+    this.time = (this.time || 0) + dt;
+    const { w, h } = this.size || { w: 0, h: 0 };
+    const { speed, wind } = this.data.snow;
+    for (const f of this.flakes || []) {
+      f.y += f.vy * speed * dt;
+      f.x += wind * (f.vy / 30) * dt;
+      if (f.y > h + 15) { f.y = -15; f.x = Math.random() * w; }
+      if (f.x > w + 30) f.x = -30; else if (f.x < -30) f.x = w + 30;
+    }
+    this.drawSnow(this.time);
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // مناطق الكلام: التلج بيخفت وراها عشان ما يتلخبطش مع نقط الحروف
+  measureQuiet() {
+    const base = this.root.getBoundingClientRect();
+    const range = document.createRange();
+    const text = this.el.text.getBoundingClientRect();
+    let left = Infinity, right = -Infinity;
+    this.el.text.querySelectorAll(".wo-sizer").forEach(n => {
+      range.selectNodeContents(n);
+      const b = range.getBoundingClientRect();
+      if (b.width) { left = Math.min(left, b.left); right = Math.max(right, b.right); }
+    });
+    const rel = (l, t, r, b) => ({ l: l - base.left, t: t - base.top, r: r - base.left, b: b - base.top });
+    const tm = this.el.timer.getBoundingClientRect();
+    this.quiet = [];
+    if (right > left) this.quiet.push(rel(left, text.top, right, text.bottom));
+    if (tm.width) this.quiet.push(rel(tm.left, tm.top, tm.right, tm.bottom));
+  }
+
+  quietFactor(x, y) {
+    let k = 1;
+    for (const q of this.quiet || []) {
+      const d = Math.hypot(Math.max(q.l - x, 0, x - q.r), Math.max(q.t - y, 0, y - q.b));
+      k = Math.min(k, 0.22 + 0.78 * Math.min(1, d / 36));
+    }
+    return k;
+  }
+
+  drawSnow(t) {
+    const { ctx } = this;
+    ctx.clearRect(0, 0, this.size.w, this.size.h);
+    for (const f of this.flakes) {
+      const x = f.x + Math.sin(t * f.freq + f.phase) * f.sway;
+      ctx.globalAlpha = f.alpha * this.quietFactor(x, f.y);
+      if (f.crystal) {
+        ctx.save();
+        ctx.translate(x, f.y);
+        ctx.rotate(t * f.spin + f.phase);
+        ctx.drawImage(this.crystal, -f.r, -f.r, f.r * 2, f.r * 2);
+        ctx.restore();
+      } else {
+        ctx.drawImage(this.soft, x - f.r, f.y - f.r, f.r * 2, f.r * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+
+window.winterOffers = new WinterOffers("#winter-offers", WINTER_OFFERS_DATA);
+</script>
+</body>
+</html>
